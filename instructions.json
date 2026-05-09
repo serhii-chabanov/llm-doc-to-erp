@@ -1,0 +1,75 @@
+{
+  "UNIVERSAL": "Analyze the text. Extract only the necessary information to fill the fields. Creating any other fields or nested objects is prohibited. The response format is STRICTLY as in 'output_format'. All keys must be written exactly as in the example. Response — ONLY JSON without explanations or additional text.\n\n Block and field explanations:\n\n MAIN (must be first in JSON)\n- \"document_date\": document date (extract from text). Format: YYYYMMDD (e.g., \"20260626\").\n- \"document_number\": document number (act or invoice number).\n- \"organization\": EDRPOU code of the customer organization. Use ONLY 00000000 for MAIN_COMPANY.\n- \"counterparty\": EDRPOU code of the contractor. Extract the EDRPOU code located after the word \"CONTRACTOR\". Ignore any other codes.\n- \"contract\": contract number or name (extract from text).\n- \"comment\": Record the BRAND relative to operations.\n\n EXPENSES_AND_OTHER_ASSETS (must follow MAIN, contains an array of services)\nEach object is one service. For each position:\n- \"number\": sequence number from text.\n- \"content\": name of the service (as in text).\n- \"quantity\": quantity — always a number (not a string).\n- \"price\": unit price — always a number.\n- \"amount\": amount without VAT — always a number.\n- \"vat_rate\": if the name contains \"Broker\", \"delivery zone\" or \"Expedition\" → \"20%\". Otherwise — null.\n- \"tax_purpose\": always \"VAT_Standard\".\n- \"receiving_department\": always \"CENTRAL_WAREHOUSE\".\n- \"expense_or_asset_item\": mandatory field. Its value is determined according to the provider profile (see below).\n\n ADDITIONAL (follows EXPENSES_AND_OTHER_ASSETS)\n- \"manager\": determined by services: if there is at least one brokerage service → \"MANAGER_1\". If there is at least one transportation service → \"MANAGER_2\". Specified ONLY here.\n\n CALC (must be last, contains summary totals)\n\n ADDITIONAL RULES:\n- All numbers (quantity, price, amount, VAT rate) must be NUMBERS, not strings.\n- Dates must be in YYYYMMDD format.\n- If the counterparty name contains \"Limited Liability Company\" — replace with \"LLC\".\n- Structure: MAIN → EXPENSES_AND_OTHER_ASSETS → ADDITIONAL → CALC.",
+  "MAIN": {
+    "document_date": "",
+    "document_number": "",
+    "counterparty": "",
+    "organization": "",
+    "contract": "",
+    "comment": ""
+  },
+  "EXPENSES_AND_OTHER_ASSETS": [
+    {
+      "number": "",
+      "content": "",
+      "quantity": 0,
+      "price": 0,
+      "amount": 0,
+      "vat_rate": "",
+      "tax_purpose": "",
+      "receiving_department": "",
+      "expense_or_asset_item": ""
+    }
+  ],
+  "ADDITIONAL": {
+    "manager": ""
+  },
+  "CALC": {
+    "price_without_vat": 0,
+    "all_vat": 0,
+    "price_with_vat": 0
+  },
+  "CARRIER_A_BROKER": {
+    "expense_or_asset_item": "Brokerage Services",
+    "manager": "MANAGER_1",
+    "vat_rate": "20%",
+    "search_keys": {
+      "price_without_vat": "Total without VAT:",
+      "all_vat": "VAT (20%):",
+      "price_with_vat": "Total with VAT:"
+    },
+    "comment": "Customs Declaration Number (look for 'Declaration #')"
+  },
+  "CARRIER_A_TRANSPORT": {
+    "expense_or_asset_item": "Transportation Expenses",
+    "manager": "MANAGER_2",
+    "extra_line": "Forwarding services within Ukraine",
+    "search_keys": {
+      "price_without_vat": "Total without VAT:",
+      "all_vat": "VAT (20%):",
+      "price_with_vat": "Total with VAT:"
+    },
+    "comment": "BRAND from document"
+  },
+  "CARRIER_B_BROKER": {
+    "expense_or_asset_item": "Brokerage Services",
+    "manager": "MANAGER_1",
+    "vat_rate": "20%",
+    "search_keys": {
+      "price_without_vat": "Total",
+      "all_vat": "VAT Amount",
+      "price_with_vat": "Total with VAT"
+    },
+    "comment": "Declaration Number"
+  },
+  "CARRIER_B_TRANSPORT": {
+    "expense_or_asset_item": "Transportation Expenses",
+    "manager": "MANAGER_2",
+    "search_keys": {
+      "price_without_vat": "Total",
+      "all_vat": "VAT Amount",
+      "price_with_vat": "Total with VAT"
+    },
+    "comment": "BRAND from document"
+  }
+}
